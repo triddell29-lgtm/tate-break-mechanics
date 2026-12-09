@@ -51,7 +51,7 @@ function getCharHeightCss() {
 // "the breathing UI appears," and a crossfade duration for each cue change.
 // Both are here (not buried in playBreak) so the timing budget in
 // playBreak's final sleep() is easy to keep honest.
-const ARRIVAL_PAUSE_MS = 300;
+const ARRIVAL_PAUSE_MS = 900; // was 300: long enough to read the arrival caption
 const CUE_CROSSFADE_MS = 350;
 
 function sleep(ms) {
@@ -97,6 +97,19 @@ export function createTateRenderer({ assetUrl, mountPoint = document.documentEle
   function setTally(count, target) {
     tallyEl.textContent = `Tate in ${Math.max(0, target - count)} scroll${target - count === 1 ? '' : 's'}`;
   }
+
+  // Shown for the first 7 seconds after the page loads: what the count means.
+  // Sits above the first break's cover so it can be read in full.
+  const introEl = document.createElement('div');
+  introEl.textContent = 'Tate visits every 10 scrolls for a short breathing pause. The count in this corner always shows how long until then.';
+  Object.assign(introEl.style, {
+    position: 'fixed', top: '56px', right: '16px', maxWidth: '260px', zIndex: 2147483647,
+    font: '13px/1.4 -apple-system, system-ui, sans-serif', color: '#eafffb',
+    background: 'rgba(10, 30, 28, 0.85)', borderRadius: '12px', padding: '10px 14px',
+    pointerEvents: 'none', transition: 'opacity 0.6s ease',
+  });
+  mountPoint.appendChild(introEl);
+  setTimeout(() => { introEl.style.opacity = '0'; setTimeout(() => introEl.remove(), 700); }, 7000);
 
   // ---- Cover + character ---------------------------------------------------
   const coverEl = document.createElement('div');
@@ -196,6 +209,17 @@ export function createTateRenderer({ assetUrl, mountPoint = document.documentEle
   breathUI.appendChild(breathLabel);
   charWrap.appendChild(breathUI);
 
+  // Shown at the start of every break, so each interruption explains itself.
+  const arrivalCaption = document.createElement('div');
+  arrivalCaption.textContent = "Tate's here for a 15-second breather";
+  Object.assign(arrivalCaption.style, {
+    position: 'absolute', bottom: '100%', left: '50%', transform: 'translateX(-50%)',
+    marginBottom: '28px', font: "500 14px 'Poppins', -apple-system, system-ui, sans-serif",
+    color: '#3a2c18', background: 'var(--tate-amber, #e8b872)', padding: '6px 14px',
+    borderRadius: '12px', whiteSpace: 'nowrap', opacity: '0', transition: 'opacity 0.3s ease',
+  });
+  charWrap.appendChild(arrivalCaption);
+
   const styleTag = document.createElement('style');
   styleTag.textContent = `
     @keyframes tate-breathe {
@@ -281,6 +305,7 @@ export function createTateRenderer({ assetUrl, mountPoint = document.documentEle
     await tweenLeft(105, restLeftVw, WALK_MS, easeOutCubic);
     stopWalkIn();
 
+    arrivalCaption.style.opacity = '1';
     await playFrameSequence(LEAN_FRAMES, LEAN_DOWN_MS);
 
     // A beat of stillness before the breathing UI appears - Tate settles
@@ -288,6 +313,7 @@ export function createTateRenderer({ assetUrl, mountPoint = document.documentEle
     // popping up the instant he lands.
     await sleep(ARRIVAL_PAUSE_MS);
 
+    arrivalCaption.style.opacity = '0';
     breathUI.style.opacity = '1';
     breathLabel.textContent = 'Take a breath';
     let cueIndex = 0;
