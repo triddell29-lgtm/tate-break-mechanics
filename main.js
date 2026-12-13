@@ -14,13 +14,17 @@ function assetUrl(path) {
   return `assets/${path}`;
 }
 
-const renderer = createTateRenderer({ assetUrl, mountPoint: document.documentElement });
+const renderer = createTateRenderer({
+  assetUrl,
+  mountPoint: document.documentElement,
+  onCycleTarget: () => engine.cycleTarget(),
+});
 
 const BREAK_DURATION_MS = 15000;
 
 const engine = createBreakEngine({
   scrollTarget: 10,
-  openDelayMs: 1500,
+  openDelayMs: null, // no visit on open (usability test, Dec 13)
   breakDurationMs: BREAK_DURATION_MS,
   onTallyChange: (count, target) => renderer.setTally(count, target),
   onBreakStart: () => { renderer.playBreak(BREAK_DURATION_MS); },
