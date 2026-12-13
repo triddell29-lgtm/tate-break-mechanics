@@ -58,8 +58,20 @@ export function createBreakEngine({
     }
   }
 
+  // Usability test, Dec 13: the tester wanted to choose how often Tate
+  // shows up. The person picks 10, 20 or 30; the count starts over.
+  const TARGETS = [10, 20, 30];
+  function cycleTarget() {
+    scrollTarget = TARGETS[(TARGETS.indexOf(scrollTarget) + 1) % TARGETS.length];
+    scrollCount = 0;
+    tally();
+  }
+
   function start() {
     tally();
+    // openDelayMs: null turns off the visit on open. The tester thought one
+    // scroll had triggered it, so now every visit is earned by scrolling.
+    if (openDelayMs == null) return;
     // Fires once on open, in addition to the fixed scroll-count trigger -
     // the same "greet you the moment you open the site" behavior as the
     // shipped extension.
@@ -80,5 +92,5 @@ export function createBreakEngine({
     return { state, scrollCount, scrollTarget };
   }
 
-  return { start, registerScroll, destroy, getState };
+  return { start, registerScroll, cycleTarget, destroy, getState };
 }
