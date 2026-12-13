@@ -70,13 +70,17 @@ function easeInCubic(t) {
   return t * t * t;
 }
 
-export function createTateRenderer({ assetUrl, mountPoint = document.documentElement } = {}) {
+export function createTateRenderer({ assetUrl, mountPoint = document.documentElement, onCycleTarget } = {}) {
   const WALK_FRAMES = Array.from({ length: WALK_FRAME_COUNT }, (_, i) => assetUrl(`sprite/walk/frame_${i}.png`));
   const LEAN_FRAMES = Array.from({ length: LEAN_FRAME_COUNT }, (_, i) => assetUrl(`sprite/lean/frame_${i}.png`));
   const COVER_URL = assetUrl('breathe-cover.jpg');
 
   // ---- Tally readout (the visible choice point) --------------------------
-  const tallyEl = document.createElement('div');
+  // A button now: tapping it changes how often Tate visits (10, 20, 30).
+  const tallyEl = document.createElement('button');
+  tallyEl.type = 'button';
+  tallyEl.title = 'Tap to change how often Tate visits';
+  tallyEl.addEventListener('click', () => onCycleTarget?.());
   tallyEl.id = 'tate-tally';
   Object.assign(tallyEl.style, {
     position: 'fixed',
@@ -90,18 +94,18 @@ export function createTateRenderer({ assetUrl, mountPoint = document.documentEle
     borderRadius: '999px',
     padding: '6px 14px',
     letterSpacing: '0.02em',
-    pointerEvents: 'none',
+    cursor: 'pointer',
   });
   mountPoint.appendChild(tallyEl);
 
   function setTally(count, target) {
-    tallyEl.textContent = `Tate in ${Math.max(0, target - count)} scroll${target - count === 1 ? '' : 's'}`;
+    tallyEl.textContent = `Tate in ${Math.max(0, target - count)} scroll${target - count === 1 ? '' : 's'} · every ${target}`;
   }
 
   // Shown for the first 7 seconds after the page loads: what the count means.
   // Sits above the first break's cover so it can be read in full.
   const introEl = document.createElement('div');
-  introEl.textContent = 'Tate visits every 10 scrolls for a short breathing pause. The count in this corner always shows how long until then.';
+  introEl.textContent = 'One scroll is one swipe of the feed. Tate visits every 10 scrolls for a short breathing pause. Tap the count above to make it every 20 or 30.';
   Object.assign(introEl.style, {
     position: 'fixed', top: '56px', right: '16px', maxWidth: '260px', zIndex: 2147483647,
     font: '13px/1.4 -apple-system, system-ui, sans-serif', color: '#eafffb',
@@ -109,7 +113,7 @@ export function createTateRenderer({ assetUrl, mountPoint = document.documentEle
     pointerEvents: 'none', transition: 'opacity 0.6s ease',
   });
   mountPoint.appendChild(introEl);
-  setTimeout(() => { introEl.style.opacity = '0'; setTimeout(() => introEl.remove(), 700); }, 7000);
+  setTimeout(() => { introEl.style.opacity = '0'; setTimeout(() => introEl.remove(), 700); }, 10000);
 
   // ---- Cover + character ---------------------------------------------------
   const coverEl = document.createElement('div');
